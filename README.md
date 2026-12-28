@@ -1,6 +1,6 @@
 # Mentor Intelligence for desktop
 
-The Mentor Intelligence desktop app for Windows and Linux. It also builds on macOS.
+The Mentor Intelligence desktop app for Mac, Windows and Linux.
 
 It is a small window around [www.mentorintell.com](https://www.mentorintell.com), built with [Tauri 2](https://v2.tauri.app). It works like the iOS and Android apps: the site does the work, the app gives it its own window.
 
@@ -12,7 +12,7 @@ It is a small window around [www.mentorintell.com](https://www.mentorintell.com)
 - Remembers the window size and place.
 - Runs once. Opening it again brings the open window to the front.
 - Shows a short offline message with a Retry button when the site cannot be reached.
-- Adds `MentorIntelligenceDesktop/1.0.0` to the browser's user agent, so the site can tell the app apart from a browser.
+- Adds `MentorIntelligenceDesktop/1.1.0` to the browser's user agent, so the site can tell the app apart from a browser.
 
 ## Safety
 
@@ -25,15 +25,15 @@ Get the latest installer from the GitHub Releases page of this repository.
 
 | System | File |
 | --- | --- |
-| Windows | `Mentor Intelligence_1.0.0_x64-setup.exe` (or the `.msi`) |
-| Ubuntu, Debian | `Mentor Intelligence_1.0.0_amd64.deb` |
-| Fedora, RHEL, openSUSE | `Mentor Intelligence-1.0.0-1.x86_64.rpm` |
-| Any Linux | `Mentor Intelligence_1.0.0_amd64.AppImage` |
-| macOS | `Mentor Intelligence_1.0.0_aarch64.dmg` |
+| Windows | `Mentor Intelligence_1.1.0_x64-setup.exe` (or the `.msi`) |
+| Ubuntu, Debian | `Mentor Intelligence_1.1.0_amd64.deb` |
+| Fedora, RHEL, openSUSE | `Mentor Intelligence-1.1.0-1.x86_64.rpm` |
+| Any Linux | `Mentor Intelligence_1.1.0_amd64.AppImage` |
+| macOS | `Mentor Intelligence_1.1.0_universal.dmg` |
 
 Windows may warn that the app is from an unknown publisher until the installers are code signed (see below).
 
-On Linux, make the AppImage runnable first: `chmod +x "Mentor Intelligence_1.0.0_amd64.AppImage"`, then open it.
+On Linux, make the AppImage runnable first: `chmod +x "Mentor Intelligence_1.1.0_amd64.AppImage"`, then open it.
 
 ## Build it yourself
 
@@ -58,7 +58,7 @@ To change the icon, replace `src-tauri/app-icon.png` (1024 by 1024) and run `npm
 
 ## Releases
 
-Push a tag that starts with `v`, for example `v1.0.0`. The workflow in `.github/workflows/release.yml` builds on Windows, Ubuntu 22.04 and macOS and attaches the installers to a draft GitHub Release. Check the draft, then publish it.
+Push a tag that starts with `v`, for example `v1.1.0`. The workflow in `.github/workflows/release.yml` builds on Windows, Ubuntu 22.04 and macOS and attaches the installers to a draft GitHub Release. Check the draft, then publish it.
 
 Before tagging, set the same version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
 
@@ -89,7 +89,9 @@ If the Store later needs MSIX, the signed app can be packaged with Microsoft's M
 
 ## macOS notes
 
-The macOS build is for local testing. It is not signed or notarized, so macOS will ask before opening it the first time (right-click, Open).
+- One download for Apple silicon and Intel: `npm run tauri build -- --target universal-apple-darwin`.
+- The release `.dmg` is signed with the Developer ID certificate and notarized by Apple on Kevin's Mac, then attached to the draft release in place of the unsigned one the workflow makes.
+- The Go menu has Back, Forward and Reload.
 
 ## License
 

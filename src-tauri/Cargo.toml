@@ -1,6 +1,6 @@
 [package]
 name = "mentor-intelligence"
-version = "1.0.0"
+version = "1.1.0"
 description = "Mentor Intelligence desktop app"
 authors = ["Mentor Intelligence"]
 edition = "2021"

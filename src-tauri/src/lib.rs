@@ -30,6 +30,11 @@ const SIGN_IN_HOSTS: &[&str] = &[
     "login.live.com",
 ];
 
+/// Pages the site shows inside a frame. The navigation callback also fires for
+/// frames, so without this the "Verify you are human" check on the public forms
+/// would be refused in the window and opened in the browser instead.
+const FRAME_HOSTS: &[&str] = &["challenges.cloudflare.com"];
+
 /// True when a page may load inside the app window.
 pub fn stays_in_window(url: &Url) -> bool {
     match url.scheme() {
@@ -46,6 +51,7 @@ pub fn stays_in_window(url: &Url) -> bool {
                     || host == "mentorintell.com"
                     || host.ends_with(".mentorintell.com")
                     || SIGN_IN_HOSTS.contains(&host.as_str())
+                    || FRAME_HOSTS.contains(&host.as_str())
             }
             None => false,
         },
@@ -103,7 +109,7 @@ fn build_main_window(app: &AppHandle, user_agent: Option<String>) -> tauri::Resu
     let mut builder = WebviewWindowBuilder::new(app, MAIN_LABEL, WebviewUrl::App("index.html".into()))
         .title("Mentor Intelligence")
         .inner_size(1366.0, 900.0)
-        .min_inner_size(1024.0, 700.0)
+        .min_inner_size(480.0, 600.0)
         .center()
         .on_navigation(move |url| {
             if stays_in_window(url) {
@@ -237,10 +243,52 @@ fn start(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// The Mac menu bar: the standard menus plus "Go" (Back, Forward, Reload). On
+/// Windows and Linux the webview already answers Alt+arrows and F5 itself.
+#[cfg(target_os = "macos")]
+fn mac_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    use tauri::menu::{Menu, MenuItem, Submenu};
+    let menu = Menu::default(app)?;
+    let go = Submenu::with_items(
+        app,
+        "Go",
+        true,
+        &[
+            &MenuItem::with_id(app, "go-back", "Back", true, Some("Cmd+["))?,
+            &MenuItem::with_id(app, "go-forward", "Forward", true, Some("Cmd+]"))?,
+            &MenuItem::with_id(app, "go-reload", "Reload This Page", true, Some("Cmd+R"))?,
+        ],
+    )?;
+    // After the app, File, Edit and View menus, before Window and Help.
+    let at = menu.items()?.len().min(4);
+    menu.insert(&go, at)?;
+    Ok(menu)
+}
+
+/// What a "Go" menu item runs in the page; None for every other menu item.
+fn go_script(id: &str) -> Option<&'static str> {
+    match id {
+        "go-back" => Some("history.back()"),
+        "go-forward" => Some("history.forward()"),
+        "go-reload" => Some("location.reload()"),
+        _ => None,
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        // Must be first: a second launch focuses the running window and exits.
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(mac_menu);
+    builder
+        .on_menu_event(|app, event| {
+            if let (Some(script), Some(window)) =
+                (go_script(event.id().as_ref()), app.get_webview_window(MAIN_LABEL))
+            {
+                let _ = window.eval(script);
+            }
+        })
+        // Must be the first plugin: a second launch focuses the running window and exits.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window(MAIN_LABEL) {
                 let _ = window.unminimize();
@@ -285,6 +333,19 @@ mod tests {
         assert!(allowed("https://appleid.apple.com/auth/authorize"));
         assert!(allowed("https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize"));
         assert!(allowed("https://login.live.com/oauth20_authorize.srf"));
+    }
+
+    #[test]
+    fn the_human_check_stays() {
+        assert!(allowed("https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile"));
+        assert!(!allowed("https://www.cloudflare.com/"));
+        assert!(!allowed("https://challenges.cloudflare.com.evil.example/"));
+    }
+
+    #[test]
+    fn only_the_go_menu_runs_a_script() {
+        assert_eq!(go_script("go-reload"), Some("location.reload()"));
+        assert_eq!(go_script("quit"), None);
     }
 
     #[test]
