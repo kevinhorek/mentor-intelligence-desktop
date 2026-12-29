@@ -12,7 +12,7 @@ It is a small window around [www.mentorintell.com](https://www.mentorintell.com)
 - Remembers the window size and place.
 - Runs once. Opening it again brings the open window to the front.
 - Shows a short offline message with a Retry button when the site cannot be reached.
-- Adds `MentorIntelligenceDesktop/1.1.0` to the browser's user agent, so the site can tell the app apart from a browser.
+- Adds `MentorIntelligenceDesktop/1.1.1` to the browser's user agent, so the site can tell the app apart from a browser.
 
 ## Safety
 
@@ -25,15 +25,15 @@ Get the latest installer from the GitHub Releases page of this repository.
 
 | System | File |
 | --- | --- |
-| Windows | `Mentor Intelligence_1.1.0_x64-setup.exe` (or the `.msi`) |
-| Ubuntu, Debian | `Mentor Intelligence_1.1.0_amd64.deb` |
-| Fedora, RHEL, openSUSE | `Mentor Intelligence-1.1.0-1.x86_64.rpm` |
-| Any Linux | `Mentor Intelligence_1.1.0_amd64.AppImage` |
-| macOS | `Mentor Intelligence_1.1.0_universal.dmg` |
+| Windows | `Mentor Intelligence_1.1.1_x64-setup.exe` (or the `.msi`) |
+| Ubuntu, Debian | `Mentor Intelligence_1.1.1_amd64.deb` (`_arm64.deb` on an ARM computer) |
+| Fedora, RHEL, openSUSE | `Mentor Intelligence-1.1.1-1.x86_64.rpm` |
+| Any Linux | `Mentor Intelligence_1.1.1_amd64.AppImage` |
+| macOS | `Mentor Intelligence_1.1.1_universal.dmg` |
 
 Windows may warn that the app is from an unknown publisher until the installers are code signed (see below).
 
-On Linux, make the AppImage runnable first: `chmod +x "Mentor Intelligence_1.1.0_amd64.AppImage"`, then open it.
+On Linux, make the AppImage runnable first: `chmod +x "Mentor Intelligence_1.1.1_amd64.AppImage"`, then open it.
 
 ## Build it yourself
 
@@ -58,7 +58,7 @@ To change the icon, replace `src-tauri/app-icon.png` (1024 by 1024) and run `npm
 
 ## Releases
 
-Push a tag that starts with `v`, for example `v1.1.0`. The workflow in `.github/workflows/release.yml` builds on Windows, Ubuntu 22.04 and macOS and attaches the installers to a draft GitHub Release. Check the draft, then publish it.
+Push a tag that starts with `v`, for example `v1.1.1`. The workflow in `.github/workflows/release.yml` builds on Windows, Ubuntu 22.04 and macOS and attaches the installers to a draft GitHub Release. Check the draft, then publish it.
 
 Before tagging, set the same version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
 

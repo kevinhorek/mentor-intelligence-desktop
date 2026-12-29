@@ -24,7 +24,11 @@ const UA_SUFFIX: &str = concat!(" MentorIntelligenceDesktop/", env!("CARGO_PKG_V
 /// Sign-in providers whose pages must stay inside the window so the session
 /// cookie ends up in this webview (not in the system browser).
 const SIGN_IN_HOSTS: &[&str] = &[
+    // Every provider sign-in starts and ends here (the site's sign-in service). Without
+    // it the first hop opened in the browser, which cannot finish what the window began.
+    "fvsazfofewdebbwsdeuq.supabase.co",
     "accounts.google.com",
+    "accounts.youtube.com",
     "appleid.apple.com",
     "login.microsoftonline.com",
     "login.live.com",
@@ -317,6 +321,23 @@ mod tests {
 
     fn allowed(s: &str) -> bool {
         stays_in_window(&Url::parse(s).unwrap())
+    }
+
+    #[test]
+    fn every_hop_of_a_provider_sign_in_stays() {
+        for hop in [
+            "https://www.mentorintell.com/auth/google",
+            "https://fvsazfofewdebbwsdeuq.supabase.co/auth/v1/authorize?provider=google",
+            "https://accounts.google.com/v3/signin/identifier",
+            "https://accounts.youtube.com/accounts/SetSID",
+            "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+            "https://appleid.apple.com/auth/authorize",
+            "https://fvsazfofewdebbwsdeuq.supabase.co/auth/v1/callback?code=x",
+            "https://www.mentorintell.com/auth/callback?code=x",
+        ] {
+            assert!(allowed(hop), "{hop}");
+        }
+        assert!(!allowed("https://another-project.supabase.co/auth/v1/authorize"));
     }
 
     #[test]
